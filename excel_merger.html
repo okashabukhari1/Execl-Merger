@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Merger • File Merger Suite</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --accent: #16a34a;
+            --accent-strong: #15803d;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+        }
+
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--text-main);
+        }
+
+        .site-header {
+            border-bottom: 1px solid #e5e7eb;
+            background: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-inner {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 32px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            height: 32px;
+            width: 32px;
+            border-radius: 999px;
+            background: #16a34a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #ffffff;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .brand-title {
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            font-size: 16px;
+            color: var(--text-main);
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            transition: all 0.25s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--text-main);
+            background: #f3f4f6;
+        }
+
+        .nav-link.active {
+            color: var(--text-main);
+            background: #dcfce7;
+            border: 1px solid #22c55e;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px 40px;
+        }
+        .container {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 12px 25px rgba(15, 23, 42, 0.06);
+            border: 1px solid #e5e7eb;
+            padding: 30px 26px 24px;
+            max-width: 500px;
+            width: 100%;
+            text-align: left;
+            position: relative;
+        }
+        h1 {
+            color: #111827;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        p {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        .file-input-label {
+            display: block;
+            padding: 15px 20px;
+            background: #f9fafb;
+            border: 1px dashed #d1d5db;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            color: var(--text-muted);
+        }
+        .file-input-label:hover {
+            background: #eff6ff;
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .file-input-label.dragover {
+            background: #dcfce7;
+            border-color: var(--accent);
+        }
+        button {
+            padding: 12px 30px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 14px rgba(22, 163, 74, 0.3);
+        }
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(22, 163, 74, 0.4);
+        }
+        button:disabled {
+            background: #4b5563;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        #status {
+            margin-top: 20px;
+            min-height: 20px;
+            font-weight: 500;
+        }
+        .success {
+            color: #16a34a;
+        }
+        .error {
+            color: #b91c1c;
+        }
+        .loading {
+            color: #1d4ed8;
+        }
+        #downloadPanel {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+        }
+        #downloadPanel input {
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            width: calc(100% - 22px);
+            margin-bottom: 15px;
+            font-size: 16px;
+            background: #ffffff;
+            color: var(--text-main);
+        }
+        .file-list {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+        }
+        .file-list ul {
+            list-style: none;
+            padding: 0;
+            margin: 10px 0 0 0;
+        }
+        .file-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            background: #ffffff;
+            border-radius: 5px;
+            border: 1px solid #e5e7eb;
+        }
+        .file-list li:last-child {
+            margin-bottom: 0;
+        }
+        .remove-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 4px 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s ease;
+        }
+        .remove-btn:hover {
+            background: #b91c1c;
+        }
+        .remove-all-btn {
+            background: #6b7280;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+            transition: background-color 0.3s ease;
+        }
+        .remove-all-btn:hover {
+            background: #4b5563;
+        }
+        #downloadPanel button {
+            width: 100%;
+        }
+        .file-list {
+            margin-top: 15px;
+            text-align: left;
+        }
+        .file-list ul {
+            list-style: none;
+            padding: 0;
+        }
+        .file-list li {
+            background: #ffffff;
+            margin: 5px 0;
+            padding: 8px 12px;
+            border-radius: 5px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .site-footer {
+            border-top: 1px solid #e5e7eb;
+            background: #ffffff;
+            color: var(--text-muted);
+            font-size: 0.85em;
+        }
+
+        .footer-inner {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 14px 20px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            opacity: 0.85;
+        }
+
+        .footer-dot {
+            width: 3px;
+            height: 3px;
+            border-radius: 999px;
+            background: #d1d5db;
+        }
+
+        @media (max-width: 720px) {
+            .header-inner {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .container {
+                padding: 24px 18px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+                <div class="brand">
+                <div class="brand-logo"><i class="bi bi-grid-3x3-gap-fill"></i></div>
+                <div class="brand-text">
+                    <span class="brand-title">File Merger Suite</span>
+                    <span class="brand-subtitle">Excel & PDF tools</span>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="excel_merger.html" class="nav-link active">Excel Merger</a>
+                <a href="pdf_merger.html" class="nav-link">PDF Merger</a>
+            </nav>
+        </div>
+    </header>
+    <main>
+        <div class="container">
+            <h1><span style="margin-right:6px;"><i class="bi bi-file-earmark-spreadsheet"></i></span>Excel Merger</h1>
+            <p>Upload multiple Excel files and merge them into one workbook with each file in its own named sheet.</p>
+        
+            <div class="file-input-wrapper">
+                <input type="file" id="fileInput" multiple accept=".xlsx,.xls">
+                <label for="fileInput" class="file-input-label" id="fileLabel">
+                    <i class="bi bi-paperclip"></i> Choose Excel files or drag & drop here
+                </label>
+            </div>
+            
+            <button id="mergeBtn"><i class="bi bi-arrow-repeat"></i> Merge Files</button>
+            <button id="removeAllBtn" class="remove-all-btn" style="display: none;"><i class="bi bi-trash"></i> Remove All</button>
+            
+            <div id="fileList" class="file-list" style="display: none;">
+                <strong>Selected files:</strong>
+                <ul id="fileUl"></ul>
+            </div>
+            
+            <div id="status"></div>
+            
+            <div id="downloadPanel">
+                <h3>Download Merged Excel</h3>
+                <p>Enter a filename for your merged Excel file:</p>
+                <input type="text" id="filename" value="merged.xlsx" placeholder="Enter filename">
+                <button id="downloadBtn"><i class="bi bi-download"></i> Download Excel File</button>
+            </div>
+        </div>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span>© 2026 File Merger Suite. All rights reserved.</span>
+            <div class="footer-links">
+                <span>SheetJS powered merging</span>
+                <span class="footer-dot"></span>
+                <span>Works locally in your browser</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        let mergedWorkbook = null;
+        let mergedBlob = null;
+
+        const fileInput = document.getElementById('fileInput');
+        const fileLabel = document.getElementById('fileLabel');
+        const fileList = document.getElementById('fileList');
+        const fileUl = document.getElementById('fileUl');
+        const mergeBtn = document.getElementById('mergeBtn');
+        const removeAllBtn = document.getElementById('removeAllBtn');
+        const status = document.getElementById('status');
+
+        // Update file list when files selected
+        fileInput.addEventListener('change', updateFileList);
+
+        // Remove all files button
+        removeAllBtn.addEventListener('click', removeAllFiles);
+
+        // Drag and drop functionality
+        const container = document.querySelector('.container');
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            container.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            container.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            container.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight(e) {
+            fileLabel.classList.add('dragover');
+        }
+
+        function unhighlight(e) {
+            fileLabel.classList.remove('dragover');
+        }
+
+        container.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            fileInput.files = files;
+            updateFileList();
+        }
+
+        function updateFileList() {
+            const files = fileInput.files;
+            if (files.length > 0) {
+                fileLabel.textContent = `${files.length} file(s) selected`;
+                fileList.style.display = 'block';
+                removeAllBtn.style.display = 'inline-block';
+                fileUl.innerHTML = '';
+                Array.from(files).forEach((file, index) => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <span>${file.name}</span>
+                        <button class="remove-btn" onclick="removeFile(${index})">✕</button>
+                    `;
+                    fileUl.appendChild(li);
+                });
+            } else {
+                fileLabel.textContent = 'Choose Excel files or drag & drop here';
+                fileList.style.display = 'none';
+                removeAllBtn.style.display = 'none';
+            }
+        }
+
+        function removeFile(index) {
+            const dt = new DataTransfer();
+            const files = Array.from(fileInput.files);
+            files.splice(index, 1);
+            files.forEach(file => dt.items.add(file));
+            fileInput.files = dt.files;
+            updateFileList();
+        }
+
+        function removeAllFiles() {
+            fileInput.value = '';
+            updateFileList();
+        }
+
+        mergeBtn.addEventListener('click', function() {
+            const files = fileInput.files;
+            if (files.length === 0) {
+                showStatus('Please select at least one file.', 'error');
+                return;
+            }
+
+            mergeBtn.disabled = true;
+            mergeBtn.textContent = 'Processing...';
+            showStatus('Processing files...', 'loading');
+
+            const wb = XLSX.utils.book_new();
+            let sheetCount = 0;
+
+            const processFiles = Array.from(files).map(file => {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const data = new Uint8Array(e.target.result);
+                            const workbook = XLSX.read(data, {type: 'array'});
+
+                            // For each file, add its first sheet with the file name as sheet name
+                            const firstSheetName = workbook.SheetNames[0];
+                            const ws = workbook.Sheets[firstSheetName];
+                            // Use file name (without extension) as sheet name
+                            let newSheetName = file.name.replace(/\.[^/.]+$/, "");
+                            // Ensure unique name
+                            let counter = 1;
+                            let originalName = newSheetName;
+                            while (wb.SheetNames.includes(newSheetName)) {
+                                newSheetName = `${originalName}(${counter})`;
+                                counter++;
+                            }
+                            XLSX.utils.book_append_sheet(wb, ws, newSheetName);
+                            sheetCount++;
+                            resolve();
+                        } catch (error) {
+                            reject(error);
+                        }
+                    };
+                    reader.onerror = reject;
+                    reader.readAsArrayBuffer(file);
+                });
+            });
+
+            Promise.all(processFiles).then(() => {
+                mergedWorkbook = wb;
+                // Pre-generate the blob for faster download
+                const data = XLSX.write(wb, {type: 'array'});
+                mergedBlob = new Blob([data], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+                mergeBtn.disabled = false;
+                mergeBtn.textContent = 'Merge Files';
+                showStatus(`Successfully merged ${sheetCount} sheet(s)!`, 'success');
+                document.getElementById('downloadPanel').style.display = 'block';
+            }).catch(error => {
+                mergeBtn.disabled = false;
+                mergeBtn.textContent = 'Merge Files';
+                showStatus('Error processing files: ' + error.message, 'error');
+            });
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', function() {
+            if (mergedBlob) {
+                const filename = document.getElementById('filename').value || 'merged.xlsx';
+                const url = URL.createObjectURL(mergedBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showStatus('File downloaded successfully!', 'success');
+            }
+        });
+
+        function showStatus(message, type) {
+            status.textContent = message;
+            status.className = type;
+        }
+    </script>
+</body>
+</html>
